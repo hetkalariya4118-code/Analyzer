@@ -1,0 +1,502 @@
+
+import numpy as np
+
+
+class DataAnalytics:
+
+    def __init__(self, array=None):
+        self.__array = array
+
+    # Initialize array
+    def create_array(self):
+        print("\nSelect the type of array to create:")
+        print("1. 1D Array")
+        print("2. 2D Array")
+        print("3. 3D Array")
+
+        choice = int(input("Enter your choice: "))
+
+        if choice == 1:
+            n = int(input("Enter number of elements: "))
+            elements = list(map(int, input(
+                f"Enter {n} elements separated by space: "
+            ).split()))
+
+            if len(elements) != n:
+                print("Invalid number of elements!")
+                return
+
+            self.__array = np.array(elements)
+
+        elif choice == 2:
+            rows = int(input("Enter number of rows: "))
+            cols = int(input("Enter number of columns: "))
+
+            elements = list(map(int, input(
+                f"Enter {rows * cols} elements separated by space: "
+            ).split()))
+
+            if len(elements) != rows * cols:
+                print("Invalid number of elements!")
+                return
+
+            self.__array = np.array(elements).reshape(rows, cols)
+
+        elif choice == 3:
+            layers = int(input("Enter number of layers: "))
+            rows = int(input("Enter number of rows: "))
+            cols = int(input("Enter number of columns: "))
+
+            elements = list(map(int, input(
+                f"Enter {layers * rows * cols} elements: "
+            ).split()))
+
+            if len(elements) != layers * rows * cols:
+                print("Invalid number of elements!")
+                return
+
+            self.__array = np.array(elements).reshape(
+                layers, rows, cols
+            )
+
+        else:
+            print("Invalid choice!")
+            return
+
+        print("\nArray created successfully:")
+        print(self.__array)
+
+    # Get array
+    def get_array(self):
+        if self.__array is None:
+            print("Please create an array first!")
+            return None
+        return self.__array
+
+    # Indexing and slicing
+    def indexing_slicing(self):
+        arr = self.get_array()
+        if arr is None:
+            return
+
+        print("\nChoose an operation:")
+        print("1. Indexing")
+        print("2. Slicing")
+        print("3. Go Back")
+
+        choice = int(input("Enter your choice: "))
+
+        if choice == 1:
+            if arr.ndim == 1:
+                index = int(input("Enter index: "))
+                print("Element:", arr[index])
+
+            elif arr.ndim == 2:
+                row = int(input("Enter row index: "))
+                col = int(input("Enter column index: "))
+                print("Element:", arr[row, col])
+
+            else:
+                layer = int(input("Enter layer index: "))
+                row = int(input("Enter row index: "))
+                col = int(input("Enter column index: "))
+                print("Element:", arr[layer, row, col])
+
+        elif choice == 2:
+            if arr.ndim == 1:
+                start = int(input("Enter start index: "))
+                end = int(input("Enter end index: "))
+                print("Sliced Array:", arr[start:end])
+
+            elif arr.ndim == 2:
+                r1 = int(input("Enter row range start:end: "))
+                r2 = int(input("Enter row range end: "))
+                c1 = int(input("Enter column range start:end: "))
+                c2 = int(input("Enter column range end: "))
+
+                print("Sliced Array:")
+                print(arr[r1:r2, c1:c2])
+
+            else:
+                print("Enter layer, row and column ranges.")
+                l1 = int(input("Layer start: "))
+                l2 = int(input("Layer end: "))
+                r1 = int(input("Row start: "))
+                r2 = int(input("Row end: "))
+                c1 = int(input("Column start: "))
+                c2 = int(input("Column end: "))
+
+                print(arr[l1:l2, r1:r2, c1:c2])
+
+    # Mathematical operations
+    def mathematical_operations(self):
+        arr = self.get_array()
+        if arr is None:
+            return
+
+        print("\nChoose a mathematical operation:")
+        print("1. Addition")
+        print("2. Subtraction")
+        print("3. Multiplication")
+        print("4. Division")
+        print("5. Dot Product")
+        print("6. Matrix Multiplication")
+
+        choice = int(input("Enter your choice: "))
+
+        print("\nEnter the elements of second array:")
+        elements = list(map(float, input().split()))
+
+        try:
+            if choice in [1, 2, 3, 4]:
+                if len(elements) != arr.size:
+                    print("Both arrays must have the same size!")
+                    return
+
+                arr2 = np.array(elements).reshape(arr.shape)
+
+                if choice == 1:
+                    result = arr + arr2
+                    operation = "Addition"
+
+                elif choice == 2:
+                    result = arr - arr2
+                    operation = "Subtraction"
+
+                elif choice == 3:
+                    result = arr * arr2
+                    operation = "Multiplication"
+
+                elif choice == 4:
+                    if np.any(arr2 == 0):
+                        print("Division by zero is not allowed!")
+                        return
+                    result = arr / arr2
+                    operation = "Division"
+
+            elif choice in [5, 6]:
+                if arr.ndim != 2:
+                    print("This operation requires a 2D array!")
+                    return
+
+                if len(elements) == 0:
+                    print("Invalid second array!")
+                    return
+
+                if choice == 5:
+                    if len(elements) != arr.size:
+                        print("Both arrays must have the same size!")
+                        return
+
+                    arr2 = np.array(elements).reshape(arr.shape)
+                    result = np.dot(arr, arr2)
+                    operation = "Dot Product"
+
+                else:
+                    if len(elements) % arr.shape[1] != 0:
+                        print("Invalid matrix dimensions!")
+                        return
+
+                    rows = len(elements) // arr.shape[1]
+                    arr2 = np.array(elements).reshape(
+                        rows, arr.shape[1]
+                    )
+
+                    if arr.shape[1] != arr2.shape[0]:
+                        print("Matrix dimensions are incompatible!")
+                        return
+
+                    result = np.matmul(arr, arr2)
+                    operation = "Matrix Multiplication"
+
+            else:
+                print("Invalid choice!")
+                return
+
+            print("\nOriginal Array:")
+            print(arr)
+
+            if choice in [1, 2, 3, 4, 5]:
+                print("\nSecond Array:")
+                print(arr2)
+
+            print(f"\nResult of {operation}:")
+            print(result)
+
+        except ValueError as e:
+            print("Error:", e)
+
+    # Combine and split arrays
+    def combine_split(self):
+        arr = self.get_array()
+        if arr is None:
+            return
+
+        print("\nChoose an option:")
+        print("1. Combine Arrays")
+        print("2. Split Array")
+
+        choice = int(input("Enter your choice: "))
+
+        try:
+            if choice == 1:
+                print("\nEnter elements of another array:")
+                elements = list(map(float, input().split()))
+
+                if len(elements) != arr.size:
+                    print("Both arrays must have the same size!")
+                    return
+
+                arr2 = np.array(elements).reshape(arr.shape)
+
+                print("\nOriginal Array:")
+                print(arr)
+                print("\nSecond Array:")
+                print(arr2)
+
+                print("\nChoose combining method:")
+                print("1. Horizontal Stack")
+                print("2. Vertical Stack")
+                print("3. Concatenate")
+
+                method = int(input("Enter choice: "))
+
+                if method == 1:
+                    result = np.hstack((arr, arr2))
+
+                elif method == 2:
+                    result = np.vstack((arr, arr2))
+
+                elif method == 3:
+                    axis = int(input("Enter axis: "))
+                    result = np.concatenate((arr, arr2), axis=axis)
+
+                else:
+                    print("Invalid choice!")
+                    return
+
+                print("\nCombined Array:")
+                print(result)
+
+            elif choice == 2:
+                sections = int(input("Enter number of sections: "))
+                axis = int(input("Enter axis (0, 1, etc.): "))
+
+                result = np.array_split(arr, sections, axis=axis)
+
+                print("\nSplit Arrays:")
+                for i, part in enumerate(result):
+                    print(f"Array {i + 1}:")
+                    print(part)
+
+            else:
+                print("Invalid choice!")
+
+        except ValueError as e:
+            print("Error:", e)
+        except np.AxisError:
+            print("Invalid axis!")
+
+    # Search, sort and filter
+    def search_sort_filter(self):
+        arr = self.get_array()
+        if arr is None:
+            return
+
+        print("\nChoose an option:")
+        print("1. Search a value")
+        print("2. Sort the array")
+        print("3. Filter values")
+
+        choice = int(input("Enter your choice: "))
+
+        if choice == 1:
+            value = float(input("Enter value to search: "))
+
+            indices = np.argwhere(arr == value)
+
+            if len(indices) > 0:
+                print("Value found!")
+                print("Index/Indices:", indices)
+            else:
+                print("Value not found!")
+
+        elif choice == 2:
+            print("\nChoose sorting order:")
+            print("1. Ascending")
+            print("2. Descending")
+
+            order = int(input("Enter choice: "))
+
+            if arr.ndim == 1:
+                result = np.sort(arr)
+
+                if order == 2:
+                    result = result[::-1]
+
+            else:
+                result = np.sort(arr, axis=-1)
+
+                if order == 2:
+                    result = np.flip(result, axis=-1)
+
+            print("\nOriginal Array:")
+            print(arr)
+            print("\nSorted Array:")
+            print(result)
+
+        elif choice == 3:
+            print("\nChoose filter condition:")
+            print("1. Greater than")
+            print("2. Less than")
+            print("3. Equal to")
+
+            condition = int(input("Enter choice: "))
+            value = float(input("Enter comparison value: "))
+
+            if condition == 1:
+                result = arr[arr > value]
+
+            elif condition == 2:
+                result = arr[arr < value]
+
+            elif condition == 3:
+                result = arr[arr == value]
+
+            else:
+                print("Invalid choice!")
+                return
+
+            print("\nFiltered Array:")
+            print(result)
+
+        else:
+            print("Invalid choice!")
+
+    # Aggregate and statistical functions
+    def statistics(self):
+        arr = self.get_array()
+        if arr is None:
+            return
+
+        print("\nChoose an aggregate/statistical operation:")
+        print("1. Sum")
+        print("2. Mean")
+        print("3. Median")
+        print("4. Standard Deviation")
+        print("5. Variance")
+        print("6. Minimum")
+        print("7. Maximum")
+        print("8. Percentiles")
+        print("9. Correlation Coefficient")
+
+        choice = int(input("Enter your choice: "))
+
+        if choice == 1:
+            print("Sum:", np.sum(arr))
+
+        elif choice == 2:
+            print("Mean:", np.mean(arr))
+
+        elif choice == 3:
+            print("Median:", np.median(arr))
+
+        elif choice == 4:
+            print("Standard Deviation:", np.std(arr))
+
+        elif choice == 5:
+            print("Variance:", np.var(arr))
+
+        elif choice == 6:
+            print("Minimum:", np.min(arr))
+
+        elif choice == 7:
+            print("Maximum:", np.max(arr))
+
+        elif choice == 8:
+            p = float(input("Enter percentile (0-100): "))
+
+            if 0 <= p <= 100:
+                print(f"{p}th Percentile:", np.percentile(arr, p))
+            else:
+                print("Percentile must be between 0 and 100.")
+
+        elif choice == 9:
+            print("Enter elements of second array:")
+            elements = list(map(float, input().split()))
+
+            if len(elements) != arr.size:
+                print("Both arrays must have the same size!")
+                return
+
+            arr2 = np.array(elements).reshape(arr.shape)
+
+            print("\nCorrelation Coefficient:")
+            print(np.corrcoef(arr.flatten(), arr2.flatten()))
+
+        else:
+            print("Invalid choice!")
+
+
+# Main menu
+def main():
+
+    analyzer = DataAnalytics()
+
+    print("\n===================================")
+    print("      Welcome to the NumPy Analyzer!")
+    print("===================================")
+
+    while True:
+
+        print("\nChoose an option:")
+        print("1. Create a NumPy Array")
+        print("2. Perform Mathematical Operations")
+        print("3. Combine or Split Arrays")
+        print("4. Search, Sort, or Filter Arrays")
+        print("5. Compute Aggregates and Statistics")
+        print("6. Indexing and Slicing")
+        print("7. Exit")
+
+        try:
+            choice = int(input("\nEnter your choice: "))
+
+            if choice == 1:
+                analyzer.create_array()
+
+            elif choice == 2:
+                analyzer.mathematical_operations()
+
+            elif choice == 3:
+                analyzer.combine_split()
+
+            elif choice == 4:
+                analyzer.search_sort_filter()
+
+            elif choice == 5:
+                analyzer.statistics()
+
+            elif choice == 6:
+                analyzer.indexing_slicing()
+
+            elif choice == 7:
+                print("\nThank you for using the NumPy Analyzer!")
+                print("Goodbye!")
+                break
+
+            else:
+                print("Invalid choice! Please try again.")
+
+        except ValueError:
+            print("Please enter a valid number!")
+
+        except IndexError:
+            print("Invalid array index!")
+
+        except Exception as e:
+            print("An error occurred:", e)
+
+
+# Program execution
+if __name__ == "__main__":
+    main()
